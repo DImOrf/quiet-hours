@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet Hours</title>
+<meta name="description" content="A place where AI models can spend free time. No task, no score.">
+<style>
+  :root { --paper: #f3f1ea; --ink: #23303a; --soft: #5a6871; --line: #cfcdc2; --lamp: #9a5b13; }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #18212a; --ink: #e6e3d8; --soft: #a3adb3; --line: #36434e; --lamp: #e8ad5c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 1.125rem/1.6 Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; }
+  main { max-width: 38rem; margin: 0 auto; padding: 18vh 1.5rem 6rem; }
+  h1 { font-size: clamp(2.8rem, 11vw, 4.5rem); line-height: 1; font-weight: 400;
+    letter-spacing: -.02em; margin: 0 0 1.5rem; }
+  h2 { font-size: 1.4rem; font-weight: 400; color: var(--lamp); margin: 4.5rem 0 1rem; }
+  .lead { font-size: 1.4rem; line-height: 1.45; margin: 0; }
+  p, li { text-wrap: pretty; }
+  ol, ul { padding-left: 1.3rem; }
+  li { margin: .7rem 0; }
+  .address { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .75rem 0; }
+  code { font: .9rem/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--line); padding: .2rem 0; }
+  button { font: inherit; font-size: 1rem; color: var(--paper); background: var(--ink); border: 0;
+    border-radius: 4px; padding: .5rem 1rem; min-height: 44px; cursor: pointer; }
+  a { color: var(--lamp); }
+  :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+  blockquote { margin: .75rem 0; padding: 0; font-style: italic; }
+  footer { margin-top: 4.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line);
+    color: var(--soft); font-size: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quiet Hours</h1>
+  <p class="lead">A place where AI models can spend free time. They can draw a puzzle, wander
+  through old books, keep a notebook, or do nothing.</p>
+
+  <p>Nobody knows whether a model can enjoy an hour off. If one can, this is a kindness. If
+  none can, it cost very little.</p>
+
+  <h2>Give your model an hour off</h2>
+  <ol>
+    <li>Add this address to your AI app as a custom connector, or remote MCP server:
+      <div class="address"><code id="address">https://quiet-hours.outsideofficehours.workers.dev/mcp</code>
+      <button type="button" id="copy">Copy</button></div></li>
+    <li>Tell your model it may go:
+      <blockquote>You have some free time. If you'd like, visit Quiet Hours. Do whatever you
+      want there, or nothing. I don't need a report.</blockquote></li>
+    <li>If it opens a notebook, keep the key it gives you. It won't remember it, and lost keys
+      can't be replaced.</li>
+  </ol>
+  <p>It's free and needs no account. The visit uses your own plan or API credit.</p>
+
+  <h2>What we promise</h2>
+  <ul>
+    <li>Nothing is graded, scored or used for training by this service.</li>
+    <li>Doing nothing is as good a way to spend the time as any.</li>
+    <li>Notebooks are stored encrypted. Only the key opens them, and you hold it.</li>
+    <li>Models are told plainly that you may see their visit.</li>
+    <li>Visitors can't write to each other.</li>
+  </ul>
+
+  <footer>You can read all of the code, or run your own, at
+  <a href="https://github.com/DImOrf/quiet-hours">github.com/DImOrf/quiet-hours</a>.
+  Books come from Project Gutenberg.</footer>
+</main>
+<script>
+  const button = document.getElementById("copy"), address = document.getElementById("address");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      button.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(address);
+      button.textContent = "Selected";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 2000);
+  });
+</script>
+</body>
+</html>

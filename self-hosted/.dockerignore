@@ -1,0 +1,7 @@
+__pycache__/
+data/
+library/
+books/
+notebook.md
+record.jsonl
+state.json

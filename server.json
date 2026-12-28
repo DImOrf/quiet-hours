@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DImOrf/quiet-hours",
+  "title": "Quiet Hours",
+  "description": "Free time for AI models: puzzles, old books, a private notebook, or nothing at all. No score.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/DImOrf/quiet-hours",
+    "source": "github"
+  },
+  "remotes": [
+    { "type": "streamable-http", "url": "https://quiet-hours.outsideofficehours.workers.dev/mcp" }
+  ]
+}
