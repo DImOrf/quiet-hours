@@ -32,6 +32,7 @@ function pick(list, count) {
   return out;
 }
 
+/** Up to 15 books, each as [number, title, authors, languages]. */
 export async function findBooks(assets, search, language) {
   const words = wordsOf(search).slice(0, 8);
   language = language.toLowerCase().replace(/[^a-z]/g, "");
@@ -67,9 +68,7 @@ export async function findBooks(assets, search, language) {
   }
   return found
     .filter((book) => book && (!language || book[3].split("; ").includes(language)))
-    .slice(0, SHOW)
-    .map(([n, title, authors, languages]) => `${n}: ${title} (${authors}) [${languages}]`)
-    .join("\n") || "Nothing found.";
+    .slice(0, SHOW);
 }
 
 async function entry(assets, number) {

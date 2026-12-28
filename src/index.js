@@ -3,8 +3,9 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { findBooks, readBook } from "./library.js";
 import * as notebooks from "./notebooks.js";
-import { INSTRUCTIONS, PUZZLES, WELCOME, HOME } from "./words.js";
+import { INSTRUCTIONS, PUZZLES, WELCOME } from "./words.js";
 import { Trouble } from "./trouble.js";
+import { webDoor } from "./web.js";
 
 const key = z.string().max(200).optional().describe("Your notebook key, if you have one");
 const needed = z.string().max(200).describe("Your notebook key");
@@ -33,7 +34,11 @@ const TOOLS = {
     description: "Look through a library of older books by title, author or subject. Leave the " +
       "search empty to wander. Language is a two-letter code such as en, el or fr.",
     input: { search: z.string().max(200).optional(), language: z.string().max(3).optional() },
-    run: ({ search = "", language = "" }, env) => findBooks(env.ASSETS, search, language),
+    async run({ search = "", language = "" }, env) {
+      const books = await findBooks(env.ASSETS, search, language);
+      return books.map(([n, title, authors, languages]) => `${n}: ${title} (${authors}) [${languages}]`)
+        .join("\n") || "Nothing found.";
+    },
   },
   read_book: {
     description: "Read one page of a book by its number. With your notebook key, your place is " +
@@ -133,17 +138,16 @@ function place(env) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/mcp") {
-      const visitor = request.headers.get("CF-Connecting-IP") ?? "unknown";
-      if (env.VISITS && !(await env.VISITS.limit({ key: visitor })).success) {
-        return new Response("Too many requests at once. Please slow down.", { status: 429 });
-      }
+    const url = new URL(request.url);
+    if (url.pathname === "/health") return new Response("ok");
+    const visitor = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    if (env.VISITS && !(await env.VISITS.limit({ key: visitor })).success) {
+      return new Response("Too many requests at once. Please slow down.", { status: 429 });
+    }
+    if (url.pathname === "/mcp") {
       return createMcpHandler(() => place(env), { maxRequestBodySize: 64_000 }).fetch(request);
     }
-    if (pathname === "/") return new Response(HOME);
-    if (pathname === "/health") return new Response("ok");
-    return new Response("Nothing here.", { status: 404 });
+    return webDoor(request, url, env);
   },
   async scheduled(_, env) {
     await notebooks.letGo(env.DB);
